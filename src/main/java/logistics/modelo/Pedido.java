@@ -3,6 +3,8 @@ package logistics.modelo;
 
 import java.util.Objects;
 import logistics.chain.ValidadorPedido;
+import logistics.state.EstadoPedido;
+import logistics.state.EstadoPendiente;
 
 public final class Pedido {
     private final String id;
@@ -13,6 +15,7 @@ public final class Pedido {
     private final int stockDisponible;
     private final boolean historialValido;
     private Direccion direccion;
+    private EstadoPedido estadoActual = new EstadoPendiente();
     private final ValidadorPedido validadorPedido;
 
     public Pedido(String id, String cliente, double subtotal, double pesoKg,
@@ -35,6 +38,24 @@ public final class Pedido {
     }
 
     public void validarPedido() { validadorPedido.validar(this); }
+
+    public String getEstado() { return estadoActual.getNombre(); }
+
+    public void pagar() {
+        estadoActual.pagar(nuevoEstado -> {
+            validarPedido();
+            setEstadoActual(nuevoEstado);
+        });
+    }
+
+    public void preparar() { estadoActual.preparar(this::setEstadoActual); }
+    public void enviar() { estadoActual.enviar(this::setEstadoActual); }
+    public void entregar() { estadoActual.entregar(this::setEstadoActual); }
+    public void cancelar() { estadoActual.cancelar(this::setEstadoActual); }
+
+    private void setEstadoActual(EstadoPedido nuevoEstado) {
+        estadoActual = nuevoEstado;
+    }
 
     public String getId() { return id; }
     public String getCliente() { return cliente; }
