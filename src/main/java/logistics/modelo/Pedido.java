@@ -5,6 +5,7 @@ import java.util.Objects;
 import logistics.chain.ValidadorPedido;
 import logistics.state.EstadoPedido;
 import logistics.state.EstadoPendiente;
+import logistics.strategy.EstrategiaEnvio;
 
 public final class Pedido {
     private final String id;
@@ -15,12 +16,14 @@ public final class Pedido {
     private final int stockDisponible;
     private final boolean historialValido;
     private Direccion direccion;
+    private EstrategiaEnvio estrategiaEnvio;
     private EstadoPedido estadoActual = new EstadoPendiente();
     private final ValidadorPedido validadorPedido;
 
     public Pedido(String id, String cliente, double subtotal, double pesoKg,
                   int cantidadSolicitada, int stockDisponible, boolean historialValido,
-                  Direccion direccion, ValidadorPedido validadorPedido) {
+                  Direccion direccion, ValidadorPedido validadorPedido,
+                  EstrategiaEnvio estrategiaEnvio) {
         this.id = Objects.requireNonNull(id);
         this.cliente = Objects.requireNonNull(cliente);
         if (id.isBlank() || cliente.isBlank() || !Double.isFinite(subtotal) || subtotal < 0
@@ -35,6 +38,7 @@ public final class Pedido {
         this.historialValido = historialValido;
         this.direccion = Objects.requireNonNull(direccion);
         this.validadorPedido = Objects.requireNonNull(validadorPedido);
+        this.estrategiaEnvio = Objects.requireNonNull(estrategiaEnvio);
     }
 
     public void validarPedido() { validadorPedido.validar(this); }
@@ -56,6 +60,15 @@ public final class Pedido {
     private void setEstadoActual(EstadoPedido nuevoEstado) {
         estadoActual = nuevoEstado;
     }
+
+    public void setEstrategiaEnvio(EstrategiaEnvio estrategia) {
+        estadoActual.verificarCambioEnvio();
+        estrategiaEnvio = Objects.requireNonNull(estrategia);
+    }
+
+    public String getNombreEnvio() { return estrategiaEnvio.getNombre(); }
+    public double calcularCostoEnvio() { return estrategiaEnvio.calcularCosto(this); }
+    public double calcularTotal() { return subtotal + calcularCostoEnvio(); }
 
     public String getId() { return id; }
     public String getCliente() { return cliente; }
