@@ -47,6 +47,7 @@ public final class Pedido {
     }
 
     public void validarPedido() {
+        estado.permitirValidacion();
         validado = false;
         try {
             validadorPedido.validar(this);
