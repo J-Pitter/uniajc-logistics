@@ -15,6 +15,7 @@ public final class Pedido {
     private boolean validado;
     private EstadoPedido estado = new Pendiente();
     private EstrategiaEnvio estrategia;
+    private final List<ObservadorPedido> observadores = new ArrayList<>();
 
     public Pedido(String id, String cliente, boolean clienteConHistorial, List<Linea> lineas,
                   Direccion direccion, ValidadorPedido validadorPedido) {
@@ -68,7 +69,12 @@ public final class Pedido {
     }
 
     void transicionar(EstadoPedido nuevo) {
+        String anterior = estado.nombre();
         estado = nuevo;
+        var evento = new EventoPedido(id, cliente, anterior, nuevo.nombre(), java.time.Instant.now());
+        for (ObservadorPedido observador : List.copyOf(observadores)) {
+            observador.actualizar(evento);
+        }
     }
 
     void exigirEnvio() {
@@ -89,5 +95,9 @@ public final class Pedido {
 
     public long total() {
         return subtotal() + costoEnvio();
+    }
+
+    public void suscribir(ObservadorPedido observador) {
+        observadores.add(Objects.requireNonNull(observador));
     }
 }
