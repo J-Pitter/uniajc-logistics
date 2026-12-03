@@ -16,6 +16,7 @@ public final class Pedido {
     private EstadoPedido estado = new Pendiente();
     private EstrategiaEnvio estrategia;
     private final List<ObservadorPedido> observadores = new ArrayList<>();
+    private long descuento;
 
     public Pedido(String id, String cliente, boolean clienteConHistorial, List<Linea> lineas,
                   Direccion direccion, ValidadorPedido validadorPedido) {
@@ -94,10 +95,26 @@ public final class Pedido {
     }
 
     public long total() {
-        return subtotal() + costoEnvio();
+        return subtotal() - descuento + costoEnvio();
     }
 
     public void suscribir(ObservadorPedido observador) {
         observadores.add(Objects.requireNonNull(observador));
+    }
+
+    public long descuento() { return descuento; }
+
+    void aplicarDescuento(long nuevo) {
+        estado.permitirAdministracion();
+        if (nuevo < 0 || nuevo > subtotal()) {
+            throw new ErrorPedido("Descuento fuera del rango permitido");
+        }
+        descuento = nuevo;
+    }
+
+    void cambiarDireccion(Direccion nueva, ValidadorCobertura cobertura) {
+        estado.permitirAdministracion();
+        cobertura.verificarDireccion(nueva);
+        direccion = nueva;
     }
 }
