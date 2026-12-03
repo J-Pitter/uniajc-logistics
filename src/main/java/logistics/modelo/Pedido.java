@@ -2,6 +2,7 @@ package logistics.modelo;
 
 
 import java.util.Objects;
+import logistics.chain.ValidadorPedido;
 
 public final class Pedido {
     private final String id;
@@ -12,10 +13,11 @@ public final class Pedido {
     private final int stockDisponible;
     private final boolean historialValido;
     private Direccion direccion;
+    private final ValidadorPedido validadorPedido;
 
     public Pedido(String id, String cliente, double subtotal, double pesoKg,
                   int cantidadSolicitada, int stockDisponible, boolean historialValido,
-                  Direccion direccion) {
+                  Direccion direccion, ValidadorPedido validadorPedido) {
         this.id = Objects.requireNonNull(id);
         this.cliente = Objects.requireNonNull(cliente);
         if (id.isBlank() || cliente.isBlank() || !Double.isFinite(subtotal) || subtotal < 0
@@ -29,7 +31,10 @@ public final class Pedido {
         this.stockDisponible = stockDisponible;
         this.historialValido = historialValido;
         this.direccion = Objects.requireNonNull(direccion);
+        this.validadorPedido = Objects.requireNonNull(validadorPedido);
     }
+
+    public void validarPedido() { validadorPedido.validar(this); }
 
     public String getId() { return id; }
     public String getCliente() { return cliente; }
