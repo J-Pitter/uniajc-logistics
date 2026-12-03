@@ -13,6 +13,7 @@ public final class Pedido {
     private final List<String> rechazos = new ArrayList<>();
     private Direccion direccion;
     private boolean validado;
+    private EstadoPedido estado = new Pendiente();
 
     public Pedido(String id, String cliente, boolean clienteConHistorial, List<Linea> lineas,
                   Direccion direccion, ValidadorPedido validadorPedido) {
@@ -51,5 +52,21 @@ public final class Pedido {
             rechazos.add(error.getMessage());
             throw error;
         }
+    }
+    public String estado() { return estado.nombre(); }
+    public void pagar() { estado.pagar(this); }
+    public void preparar() { estado.preparar(this); }
+    public void enviar() { estado.enviar(this); }
+    public void entregar() { estado.entregar(this); }
+    public void cancelar() { estado.cancelar(this); }
+
+    void exigirValidacion() {
+        if (!validado) {
+            throw new ErrorPedido("Valide el pedido antes de pagar");
+        }
+    }
+
+    void transicionar(EstadoPedido nuevo) {
+        estado = nuevo;
     }
 }

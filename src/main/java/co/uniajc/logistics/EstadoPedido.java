@@ -1,0 +1,14 @@
+package co.uniajc.logistics;
+
+interface EstadoPedido {
+    String nombre();
+    default void pagar(Pedido pedido) { rechazar("pagar"); }
+    default void preparar(Pedido pedido) { rechazar("preparar"); }
+    default void enviar(Pedido pedido) { rechazar("enviar"); }
+    default void entregar(Pedido pedido) { rechazar("entregar"); }
+    default void cancelar(Pedido pedido) { rechazar("cancelar"); }
+
+    private void rechazar(String operacion) {
+        throw new ErrorPedido("No se puede " + operacion + " desde " + nombre());
+    }
+}
