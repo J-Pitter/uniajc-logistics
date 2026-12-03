@@ -1,7 +1,12 @@
 package logistics.modelo;
 
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.time.Instant;
+import logistics.observer.EventoPedido;
+import logistics.observer.ObservadorPedido;
 import logistics.chain.ValidadorPedido;
 import logistics.state.EstadoPedido;
 import logistics.state.EstadoPendiente;
@@ -16,6 +21,7 @@ public final class Pedido {
     private final int stockDisponible;
     private final boolean historialValido;
     private Direccion direccion;
+    private final List<ObservadorPedido> observadores = new ArrayList<>();
     private EstrategiaEnvio estrategiaEnvio;
     private EstadoPedido estadoActual = new EstadoPendiente();
     private final ValidadorPedido validadorPedido;
@@ -58,7 +64,9 @@ public final class Pedido {
     public void cancelar() { estadoActual.cancelar(this::setEstadoActual); }
 
     private void setEstadoActual(EstadoPedido nuevoEstado) {
+        String anterior = estadoActual.getNombre();
         estadoActual = nuevoEstado;
+        notificarObservadores(new EventoPedido(id, cliente, Instant.now(), anterior, nuevoEstado.getNombre()));
     }
 
     public void setEstrategiaEnvio(EstrategiaEnvio estrategia) {
@@ -69,6 +77,21 @@ public final class Pedido {
     public String getNombreEnvio() { return estrategiaEnvio.getNombre(); }
     public double calcularCostoEnvio() { return estrategiaEnvio.calcularCosto(this); }
     public double calcularTotal() { return subtotal + calcularCostoEnvio(); }
+
+    public void agregarObservador(ObservadorPedido observador) {
+        observadores.add(Objects.requireNonNull(observador));
+    }
+
+    private void notificarObservadores(EventoPedido evento) {
+        for (ObservadorPedido observador : List.copyOf(observadores)) {
+            try {
+                observador.actualizar(evento);
+            } catch (RuntimeException error) {
+                System.getLogger(Pedido.class.getName()).log(
+                        System.Logger.Level.WARNING, "Falló un observador del pedido " + id, error);
+            }
+        }
+    }
 
     public String getId() { return id; }
     public String getCliente() { return cliente; }
