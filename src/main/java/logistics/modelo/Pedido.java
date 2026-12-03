@@ -21,6 +21,7 @@ public final class Pedido {
     private final int stockDisponible;
     private final boolean historialValido;
     private Direccion direccion;
+    private double descuento;
     private final List<ObservadorPedido> observadores = new ArrayList<>();
     private EstrategiaEnvio estrategiaEnvio;
     private EstadoPedido estadoActual = new EstadoPendiente();
@@ -76,7 +77,7 @@ public final class Pedido {
 
     public String getNombreEnvio() { return estrategiaEnvio.getNombre(); }
     public double calcularCostoEnvio() { return estrategiaEnvio.calcularCosto(this); }
-    public double calcularTotal() { return subtotal + calcularCostoEnvio(); }
+    public double calcularTotal() { return subtotal - descuento + calcularCostoEnvio(); }
 
     public void agregarObservador(ObservadorPedido observador) {
         observadores.add(Objects.requireNonNull(observador));
@@ -90,6 +91,28 @@ public final class Pedido {
                 System.getLogger(Pedido.class.getName()).log(
                         System.Logger.Level.WARNING, "Falló un observador del pedido " + id, error);
             }
+        }
+    }
+
+    public double getDescuento() { return descuento; }
+
+    public void aplicarDescuento(double importe) {
+        estadoActual.verificarEdicion();
+        if (!Double.isFinite(importe) || importe < 0 || importe > subtotal) {
+            throw new IllegalArgumentException("Descuento fuera del rango permitido");
+        }
+        descuento = importe;
+    }
+
+    public void cambiarDireccion(Direccion nuevaDireccion) {
+        estadoActual.verificarEdicion();
+        Direccion anterior = direccion;
+        direccion = Objects.requireNonNull(nuevaDireccion);
+        try {
+            validarPedido();
+        } catch (RuntimeException error) {
+            direccion = anterior;
+            throw error;
         }
     }
 
