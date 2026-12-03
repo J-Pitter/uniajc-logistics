@@ -7,6 +7,7 @@ interface EstadoPedido {
     default void enviar(Pedido pedido) { rechazar("enviar"); }
     default void entregar(Pedido pedido) { rechazar("entregar"); }
     default void cancelar(Pedido pedido) { rechazar("cancelar"); }
+    default void permitirCambioEnvio() { rechazar("cambiar el envío"); }
 
     private void rechazar(String operacion) {
         throw new ErrorPedido("No se puede " + operacion + " desde " + nombre());

@@ -14,6 +14,7 @@ public final class Pedido {
     private Direccion direccion;
     private boolean validado;
     private EstadoPedido estado = new Pendiente();
+    private EstrategiaEnvio estrategia;
 
     public Pedido(String id, String cliente, boolean clienteConHistorial, List<Linea> lineas,
                   Direccion direccion, ValidadorPedido validadorPedido) {
@@ -68,5 +69,25 @@ public final class Pedido {
 
     void transicionar(EstadoPedido nuevo) {
         estado = nuevo;
+    }
+
+    void exigirEnvio() {
+        if (estrategia == null) {
+            throw new ErrorPedido("Seleccione una modalidad de envío");
+        }
+    }
+
+    public void cambiarEnvio(EstrategiaEnvio nueva) {
+        estado.permitirCambioEnvio();
+        estrategia = Objects.requireNonNull(nueva);
+    }
+
+    public long costoEnvio() {
+        exigirEnvio();
+        return estrategia.calcular(this);
+    }
+
+    public long total() {
+        return subtotal() + costoEnvio();
     }
 }
